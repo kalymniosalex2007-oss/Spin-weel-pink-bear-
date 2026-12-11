@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Κωδικός ημέρας – Pink Bear</title><link rel="icon" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Manrope:wght@500;700&display=swap&subset=greek" rel="stylesheet">
+<style>body{font-family:Manrope,system-ui,sans-serif;background:#fff8fa;color:#4a2735;text-align:center;padding:40px 18px}
+.c{font-family:Comfortaa,sans-serif;font-size:5rem;color:#d6578a;letter-spacing:12px;background:#fde8ef;border-radius:24px;padding:20px;display:inline-block;margin:20px 0}
+h1{font-family:Comfortaa,sans-serif;color:#d6578a}p{max-width:420px;margin:10px auto;color:#8a6574}</style></head><body>
+<h1>Κωδικός Spin & Win</h1><p id="d"></p><div class="c" id="c">····</div>
+<p>Δίνεις αυτόν τον κωδικό <b>μόνο</b> σε πελάτη με παραγγελία από 3 € στο κατάστημα. Αλλάζει αυτόματα κάθε μέρα (τα μεσάνυχτα, ώρα Ελλάδας).</p>
+<p>Όταν ο πελάτης κερδίσει, δείχνει την οθόνη του. Έλεγξε ότι το ρολόι στην οθόνη κινείται και ότι η ώρα «Παίχτηκε» είναι σημερινή και πρόσφατη.</p>
+<script src="prizes.js"></script><script>
+var DAY=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Athens'});
+document.getElementById('d').textContent='Ισχύει για: '+new Date().toLocaleDateString('el-GR',{timeZone:'Europe/Athens',weekday:'long',day:'numeric',month:'long'});
+crypto.subtle.digest('SHA-256',new TextEncoder().encode(SPIN_CONFIG.SALT+'|'+DAY)).then(function(h){document.getElementById('c').textContent=String(new DataView(h).getUint32(0)%10000).padStart(4,'0')});
+</script></body></html>

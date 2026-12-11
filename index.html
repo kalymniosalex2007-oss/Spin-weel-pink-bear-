@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin & Win – Pink Bear Coffee & More</title><meta name="theme-color" content="#fde8ef"><link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Manrope:wght@400;500;700&display=swap&subset=greek" rel="stylesheet">
+<style>
+:root{--bg:#fff8fa;--blush:#fde8ef;--rose:#f4a3bd;--deep:#d6578a;--ink:#4a2735;--soft:#8a6574;--line:#f3cfdb;--head:'Comfortaa','Trebuchet MS',sans-serif;--body:'Manrope',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);color:var(--ink);background:linear-gradient(180deg,var(--blush),var(--bg) 60%);min-height:100vh;text-align:center;padding:28px 18px 40px}
+.logo{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(214,87,138,.28)}
+h1{font-family:var(--head);color:var(--deep);font-size:1.9rem;margin-top:12px}.sub{color:var(--soft);margin-top:4px}
+.stage{position:relative;width:min(88vw,380px);aspect-ratio:1;margin:26px auto 22px}
+canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 22px rgba(214,87,138,.3))}
+.pointer{position:absolute;left:50%;top:-10px;transform:translateX(-50%);border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid var(--deep);filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.hub{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #fff;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.2)}.hub img{width:100%;height:100%;object-fit:cover}
+button{font-family:var(--head);font-weight:700;font-size:1.15rem;background:var(--deep);color:#fff;border:0;border-radius:999px;padding:15px 44px;cursor:pointer;box-shadow:0 6px 16px rgba(214,87,138,.4)}button:disabled{background:#d9b6c3;box-shadow:none}
+input{font:inherit;font-size:1.6rem;letter-spacing:8px;padding:13px;border:1.5px solid var(--line);border-radius:12px;width:100%;text-align:center;margin:12px 0}
+.box{max-width:420px;margin:22px auto 0;background:#fff;border:2px solid var(--line);border-radius:22px;padding:20px}
+.big{font-family:var(--head);font-size:1.5rem;color:var(--deep);margin:6px 0}.small{color:var(--soft);font-size:.85rem;margin-top:8px}.err{background:#ffe3e8;color:#8a1c38}
+#clk{font-family:monospace;font-size:1.15rem;margin-top:8px;color:var(--ink)}[hidden]{display:none!important}
+</style></head><body>
+<img class="logo" src="logo.jpg" alt="Pink Bear Coffee & More"><h1>Spin & Win</h1><p class="sub">Γύρνα τον τροχό και κέρδισε δώρο!</p>
+<div id="gate" class="box" hidden><p><b>Έκανες παραγγελία από 3 € στο κατάστημα;</b></p>
+<p class="small">Ζήτησε από το ταμείο τον κωδικό της ημέρας και γράψε τον εδώ:</p>
+<input id="ci" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"><div id="ge" class="small" style="color:#8a1c38" hidden></div>
+<button id="cb" style="padding:12px 34px">Συνέχεια</button></div>
+<div id="stage" class="stage" hidden><canvas id="wheel" aria-label="Τροχός δώρων"></canvas><div class="pointer"></div><div class="hub"><img src="logo.jpg" alt=""></div></div>
+<button id="go" hidden>Γύρνα τον τροχό</button><div id="res" class="box" hidden></div>
+<script src="prizes.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},C=SPIN_CONFIG,P=C.prizes,N=P.length,TAU=Math.PI*2,SEG=TAU/N,rot=0,busy=false,cv=$('wheel'),ctx=cv.getContext('2d');
+var DAY=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Athens'}),KEY='pbspin-'+DAY;
+function dayCode(){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(C.SALT+'|'+DAY)).then(function(h){return String(new DataView(h).getUint32(0)%10000).padStart(4,'0')})}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function draw(){var d=window.devicePixelRatio||1,w=cv.clientWidth;if(!w)return;cv.width=cv.height=w*d;ctx.setTransform(d,0,0,d,0,0);var r=w/2;ctx.clearRect(0,0,w,w);ctx.save();ctx.translate(r,r);ctx.rotate(rot);
+for(var i=0;i<N;i++){ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r-6,i*SEG,(i+1)*SEG);ctx.closePath();ctx.fillStyle=i%2?'#fff':'#f7b6cb';ctx.fill();ctx.strokeStyle='#f3cfdb';ctx.lineWidth=2;ctx.stroke();
+ctx.save();ctx.rotate((i+.5)*SEG);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=i%2?'#d6578a':'#fff';ctx.font='700 '+Math.max(11,Math.round(w*.043))+'px Comfortaa,Manrope,sans-serif';if(i%2===0){ctx.shadowColor='rgba(150,40,90,.45)';ctx.shadowBlur=3}ctx.fillText(P[i].label,r-26,0,r*.62);ctx.restore()}
+ctx.restore();ctx.beginPath();ctx.arc(r,r,r-4,0,TAU);ctx.lineWidth=8;ctx.strokeStyle='#d6578a';ctx.stroke()}
+function pick(){var t=0,i;for(i=0;i<N;i++)t+=P[i].weight;var u=new Uint32Array(1);crypto.getRandomValues(u);var x=u[0]/4294967296*t;for(i=0;i<N;i++){x-=P[i].weight;if(x<0)return i}return N-1}
+var clk;function result(label,time){var r=$('res');r.className='box';r.hidden=false;r.innerHTML='<div>🎉 Συγχαρητήρια!</div><div class="big">'+esc(label)+'</div><div>Δείξε αυτή την οθόνη στο ταμείο για να το παραλάβεις.</div><div id="clk"></div><div class="small">Παίχτηκε: '+esc(time)+'</div>';
+clearInterval(clk);clk=setInterval(function(){$('clk').textContent=new Date().toLocaleTimeString('el-GR')},500)}
+function stamp(){var n=new Date();return n.toLocaleDateString('el-GR')+' · '+n.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}
+function showWheel(){$('gate').hidden=true;$('stage').hidden=false;draw();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);window.addEventListener('resize',draw)}
+function spin(){if(busy)return;busy=true;$('go').disabled=true;
+var k=pick(),jit=(Math.random()-.5)*SEG*.7,target=(((-Math.PI/2-(k+.5)*SEG-jit)%TAU)+TAU)%TAU,from=rot%TAU,delta=((target-from)%TAU+TAU)%TAU+TAU*(5+Math.floor(Math.random()*3)),start=rot,t0=null,dur=5200;
+try{localStorage.setItem(KEY,JSON.stringify({k:k,time:stamp()}))}catch(e){}
+function step(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur);rot=start+delta*(1-Math.pow(1-p,4));draw();if(p<1)requestAnimationFrame(step);else{busy=false;$('go').hidden=true;result(P[k].label,JSON.parse(localStorage.getItem(KEY)||'{"time":""}').time||stamp())}}
+requestAnimationFrame(step)}
+$('go').onclick=spin;
+function check(){dayCode().then(function(c){if($('ci').value.trim()===c){try{sessionStorage.setItem('pbok-'+DAY,'1')}catch(e){}showWheel();$('go').hidden=false}else{$('ge').textContent='Λάθος κωδικός. Ρώτησε στο ταμείο.';$('ge').hidden=false}})}
+$('cb').onclick=check;$('ci').onkeydown=function(e){if(e.key==='Enter')check()};
+var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(C.oncePerDay&&s&&P[s.k]){showWheel();result(P[s.k].label,s.time);var n=document.createElement('p');n.className='small';n.textContent='Έχεις ήδη παίξει σήμερα. Τα λέμε αύριο! 🐻';$('res').appendChild(n)}
+else if(sessionStorage.getItem('pbok-'+DAY)){showWheel();$('go').hidden=false}
+else $('gate').hidden=false;
+</script></body></html>
